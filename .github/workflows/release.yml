@@ -15,8 +15,16 @@ jobs:
       created: ${{ steps.rp.outputs.release_created }}
       tag: ${{ steps.rp.outputs.tag_name }}
     steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_KEY }}
+      # App token, not GITHUB_TOKEN: a release PR opened with GITHUB_TOKEN runs no CI.
       - id: rp
         uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ steps.app.outputs.token }}
 
   # Obsidian and BRAT install from the release assets, not from the repo tree.
   assets:
